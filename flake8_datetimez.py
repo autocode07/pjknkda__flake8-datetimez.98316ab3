@@ -65,22 +65,6 @@ class DateTimeZVisitor(ast.NodeVisitor):
                                       and isinstance(node.func.value.value, ast.Name)
                                       and node.func.value.value.id == 'datetime')
 
-        if is_datetime_class:
-            if node.func.attr == 'datetime':
-                # ex `datetime(2000, 1, 1, 0, 0, 0, 0, datetime.timezone.utc)`
-                is_case_1 = (len(node.args) == 8
-                             and not (isinstance(node.args[7], ast.NameConstant)
-                                      and node.args[7].value is None))
-
-                # ex `datetime.datetime(2000, 1, 1, tzinfo=datetime.timezone.utc)`
-                tzinfo_keyword = _get_from_keywords(node.keywords, 'tzinfo')
-                is_case_2 = (tzinfo_keyword is not None
-                             and not (isinstance(tzinfo_keyword.value, ast.NameConstant)
-                                      and tzinfo_keyword.value.value is None))
-
-                if not (is_case_1 or is_case_2):
-                    self.errors.append(DTZ001(node.lineno, node.col_offset))
-
         if is_datetime_class or is_datetime_module_n_class:
             if node.func.attr == 'today':
                 self.errors.append(DTZ002(node.lineno, node.col_offset))
@@ -120,30 +104,6 @@ class DateTimeZVisitor(ast.NodeVisitor):
                              and not (isinstance(tz_keyword.value, ast.NameConstant)
                                       and tz_keyword.value.value is None))
 
-                if not (is_case_1 or is_case_2):
-                    self.errors.append(DTZ006(node.lineno, node.col_offset))
-
-            elif node.func.attr == 'strptime':
-                # ex: `datetime.strptime(...).replace(tzinfo=UTC)`
-                parent = getattr(node, '_flake8_datetimez_parent', None)
-                pparent = getattr(parent, '_flake8_datetimez_parent', None)
-                if not (isinstance(parent, ast.Attribute)
-                        and parent.attr == 'replace'):
-                    is_case_1 = False
-                elif not isinstance(pparent, ast.Call):
-                    is_case_1 = False
-                else:
-                    tzinfo_keyword = _get_from_keywords(pparent.keywords, 'tzinfo')
-                    is_case_1 = (tzinfo_keyword is not None
-                                 and not (isinstance(tzinfo_keyword.value, ast.NameConstant)
-                                          and tzinfo_keyword.value.value is None))
-                # ex: `datetime.strptime(..., '...%z...')`
-                is_case_2 = ((1 < len(node.args)) and isinstance(node.args[1], STRING_NODE)
-                             and ('%z' in node.args[1].s))
-
-                if not (is_case_1 or is_case_2):
-                    self.errors.append(DTZ007(node.lineno, node.col_offset))
-
         # ex: `date.something()``
         is_date_class = (isinstance(node.func, ast.Attribute)
                          and isinstance(node.func.value, ast.Name)
@@ -159,9 +119,6 @@ class DateTimeZVisitor(ast.NodeVisitor):
         if is_date_class or is_date_module_n_class:
             if node.func.attr == 'today':
                 self.errors.append(DTZ011(node.lineno, node.col_offset))
-
-            elif node.func.attr == 'fromtimestamp':
-                self.errors.append(DTZ012(node.lineno, node.col_offset))
 
         self.generic_visit(node)
 
