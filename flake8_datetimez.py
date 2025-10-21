@@ -13,9 +13,8 @@ except AttributeError:  # ast.Str is deprecated in Python3.8
 
 
 def _get_from_keywords(keywords, arg):
-    for keyword in keywords:
-        if keyword.arg == arg:
-            return keyword
+    """TODO: Implement this function"""
+    pass
 
 
 class DateTimeZChecker:
