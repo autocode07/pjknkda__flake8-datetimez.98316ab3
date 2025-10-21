@@ -49,9 +49,6 @@ class DateTimeZChecker:
 
 class DateTimeZVisitor(ast.NodeVisitor):
 
-    def __init__(self):
-        self.errors = []
-
     def visit_Call(self, node):
         # ex: `datetime.something()``
         is_datetime_class = (isinstance(node.func, ast.Attribute)
@@ -164,6 +161,9 @@ class DateTimeZVisitor(ast.NodeVisitor):
                 self.errors.append(DTZ012(node.lineno, node.col_offset))
 
         self.generic_visit(node)
+
+    def __init__(self):
+        self.errors = []
 
 
 error = namedtuple('error', ['lineno', 'col', 'message', 'type'])
