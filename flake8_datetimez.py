@@ -53,10 +53,6 @@ class DateTimeZVisitor(ast.NodeVisitor):
         self.errors = []
 
     def visit_Call(self, node):
-        # ex: `datetime.something()``
-        is_datetime_class = (isinstance(node.func, ast.Attribute)
-                             and isinstance(node.func.value, ast.Name)
-                             and node.func.value.id == 'datetime')
 
         # ex: `datetime.datetime.something()``
         is_datetime_module_n_class = (isinstance(node.func, ast.Attribute)
@@ -67,10 +63,6 @@ class DateTimeZVisitor(ast.NodeVisitor):
 
         if is_datetime_class:
             if node.func.attr == 'datetime':
-                # ex `datetime(2000, 1, 1, 0, 0, 0, 0, datetime.timezone.utc)`
-                is_case_1 = (len(node.args) == 8
-                             and not (isinstance(node.args[7], ast.NameConstant)
-                                      and node.args[7].value is None))
 
                 # ex `datetime.datetime(2000, 1, 1, tzinfo=datetime.timezone.utc)`
                 tzinfo_keyword = _get_from_keywords(node.keywords, 'tzinfo')
@@ -113,9 +105,6 @@ class DateTimeZVisitor(ast.NodeVisitor):
                              and len(node.keywords) == 0
                              and not (isinstance(node.args[1], ast.NameConstant)
                                       and node.args[1].value is None))
-
-                # ex: `datetime.fromtimestamp(1234, tz=UTC)`
-                tz_keyword = _get_from_keywords(node.keywords, 'tz')
                 is_case_2 = (tz_keyword is not None
                              and not (isinstance(tz_keyword.value, ast.NameConstant)
                                       and tz_keyword.value.value is None))
@@ -134,9 +123,6 @@ class DateTimeZVisitor(ast.NodeVisitor):
                     is_case_1 = False
                 else:
                     tzinfo_keyword = _get_from_keywords(pparent.keywords, 'tzinfo')
-                    is_case_1 = (tzinfo_keyword is not None
-                                 and not (isinstance(tzinfo_keyword.value, ast.NameConstant)
-                                          and tzinfo_keyword.value.value is None))
                 # ex: `datetime.strptime(..., '...%z...')`
                 is_case_2 = ((1 < len(node.args)) and isinstance(node.args[1], STRING_NODE)
                              and ('%z' in node.args[1].s))
@@ -148,13 +134,6 @@ class DateTimeZVisitor(ast.NodeVisitor):
         is_date_class = (isinstance(node.func, ast.Attribute)
                          and isinstance(node.func.value, ast.Name)
                          and node.func.value.id == 'date')
-
-        # ex: `datetime.date.something()``
-        is_date_module_n_class = (isinstance(node.func, ast.Attribute)
-                                  and isinstance(node.func.value, ast.Attribute)
-                                  and node.func.value.attr == 'date'
-                                  and isinstance(node.func.value.value, ast.Name)
-                                  and node.func.value.value.id == 'datetime')
 
         if is_date_class or is_date_module_n_class:
             if node.func.attr == 'today':
