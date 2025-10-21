@@ -131,12 +131,12 @@ class DateTimeZVisitor(ast.NodeVisitor):
                         and parent.attr == 'replace'):
                     is_case_1 = False
                 elif not isinstance(pparent, ast.Call):
-                    is_case_1 = False
-                else:
                     tzinfo_keyword = _get_from_keywords(pparent.keywords, 'tzinfo')
                     is_case_1 = (tzinfo_keyword is not None
                                  and not (isinstance(tzinfo_keyword.value, ast.NameConstant)
                                           and tzinfo_keyword.value.value is None))
+                else:
+                    is_case_1 = False
                 # ex: `datetime.strptime(..., '...%z...')`
                 is_case_2 = ((1 < len(node.args)) and isinstance(node.args[1], STRING_NODE)
                              and ('%z' in node.args[1].s))
